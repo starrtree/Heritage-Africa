@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>HERITAGE - Traditional Wear</title>
+<style>
+    /* --- RESET & BRUTALIST BASE --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+    body {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        background-color: #ffffff;
+        color: #000000;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior-y: none;
+    }
+    a { text-decoration: none; color: black; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    
+    /* Utility */
+    .hidden { display: none !important; }
+
+    /* --- STICKY HEADER --- */
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: white;
+        border-bottom: 1px solid black;
+        height: 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 15px;
+    }
+    .brand {
+        font-weight: 900;
+        letter-spacing: 1px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        cursor: pointer;
+    }
+    .left-nav, .right-nav { display: flex; gap: 15px; align-items: center; }
+    .menu-btn { font-size: 1.5rem; line-height: 1; }
+    .currency-toggle { font-weight: bold; font-size: 0.9rem; cursor: pointer; border-bottom: 1px solid transparent; }
+    .currency-toggle:active { border-bottom: 1px solid black; }
+    
+    .cart-icon { position: relative; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
+    .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -10px;
+        font-size: 0.6rem;
+        font-weight: bold;
+        background: black;
+        color: white;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* --- SLIDE-OUT DRAWER MENU --- */
+    .side-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 85%;
+        max-width: 340px;
+        background: white;
+        z-index: 2000;
+        border-right: 1px solid black;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        padding: 80px 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        overflow-y: auto;
+    }
+    .side-drawer.open { transform: translateX(0); }
+    
+    .menu-item {
+        font-size: 1.4rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: -0.5px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 5px;
+        border-bottom: 1px solid transparent;
+    }
+    .menu-item:active { opacity: 0.5; }
+    
+    /* Submenu */
+    .submenu {
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 15px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        border-left: 2px solid #000;
+    }
+    .submenu.active { display: flex; }
+    
+    .submenu-item {
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-transform: capitalize;
+        color: #333;
+        display: block;
+        padding: 2px 0;
+        cursor: pointer;
+    }
+    .submenu-item:hover { color: #000; font-weight: 700; }
+    
+    .overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: 1500;
+        display: none;
+        backdrop-filter: blur(2px);
+    }
+    .overlay.active { display: block; }
+    .close-menu {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        font-size: 1.5rem;
+        padding: 10px;
+    }
+
+    /* --- PRODUCT GRID --- */
+    #main-view { width: 100%; }
+    .product-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-left: 1px solid black;
+        width: 100%;
+    }
+    .product-card {
+        border-right: 1px solid black;
+        border-bottom: 1px solid black;
+        height: 42vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+    .product-card:active { background: #f0f0f0; }
+    
+    .p-img-container {
+        width: 100%;
+        height: 75%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .p-img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+    .p-info {
+        text-align: left;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-top: 10px;
+    }
+    .price { font-weight: 400; color: #444; margin-top: 2px; font-family: 'Courier New', monospace; letter-spacing: -0.5px;}
+
+    /* --- PAGE HEADERS & NAV --- */
+    .page-header { font-size: 2.2rem; font-weight: 900; text-transform: uppercase; margin-bottom: 40px; line-height: 0.9; }
+    .back-nav {
+        padding: 15px;
+        border-bottom: 1px solid black;
+        display: flex;
+        align-items: center;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: bold;
+        cursor: pointer;
+        background: #fcfcfc;
+        position: sticky;
+        top: 60px;
+        z-index: 900;
+    }
+
+    /* --- ABOUT / HELP PAGE --- */
+    .help-btn {
+        width: 100%;
+        padding: 20px;
+        border: 1px solid black;
+        text-align: left;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: white;
+        transition: all 0.2s;
+        display: block;
+        color: black;
+        letter-spacing: 0.5px;
+    }
+    .help-btn:active { background: black; color: white; }
+    .help-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+
+    /* --- FAQ PAGE --- */
+    .faq-container { padding: 40px 20px; }
+    .faq-item { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+    .faq-question { font-weight: 900; text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+    .faq-answer { font-size: 0.85rem; line-height: 1.5; color: #444; }
+
+    /* --- CONTACT PAGE --- */
+    .contact-container { padding: 40px 20px; }
+    .tracking-input {
+        width: 100%;
+        border: 1px solid black;
+        padding: 15px;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 0.9rem;
+    }
+    .tracking-btn {
+        background: black;
+        color: white;
+        padding: 0 25px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    /* --- PRODUCT DETAIL --- */
+    .detail-gallery {
+        width: 100%; height: 55vh; border-bottom: 1px solid black;
+        overflow-x: auto; display: flex; scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    .detail-gallery::-webkit-scrollbar { display: none; }
+    .gallery-img {
+        min-width: 100%; height: 100%; object-fit: contain;
+        scroll-snap-align: center; padding: 40px; background: #f9f9f9;
+        border-right: 1px solid #eee;
+    }
+    .gallery-indicator {
+        text-align: center; font-size: 0.6rem; padding: 5px;
+        border-bottom: 1px solid black; text-transform: uppercase; color: #666;
+    }
+    .detail-info { padding: 25px 20px; padding-bottom: 100px; }
+    .input-group { margin-bottom: 35px; }
+    label { display: block; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; font-size: 0.7rem; letter-spacing: 0.5px; }
+    .custom-measurements {
+        width: 100%; height: 120px; border: 2px solid black; padding: 15px;
+        font-family: 'Courier New', monospace; font-size: 0.9rem; resize: none;
+        border-radius: 0; background: #fff; appearance: none;
+    }
+    select {
+        width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid black;
+        background: white; border-radius: 0; font-family: inherit; font-size: 0.9rem;
+        text-transform: uppercase; cursor: pointer;
+    }
+    .sticky-actions {
+        position: fixed; bottom: 0; left: 0; width: 100%; padding: 10px;
+        background: white; border-top: 1px solid black; z-index: 1000;
+    }
+    .add-btn {
+        width: 100%; background: black; color: white; padding: 18px;
+        text-transform: uppercase; font-weight: 900; font-size: 0.9rem; letter-spacing: 1px;
+    }
+    
+    /* --- POLICY PAGE --- */
+    .policy-content { padding: 40px 20px; font-size: 0.85rem; line-height: 1.6; }
+    .policy-content h2 { margin-top: 30px; margin-bottom: 15px; font-size: 1.1rem; }
+    
+    footer { padding: 60px 20px; text-align: left; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; border-top: 1px solid black; margin-top: 50px; }
+
+</style>
+</head>
+<body>
+
+    <!-- OVERLAY -->
+    <div class="overlay" onclick="toggleMenu()"></div>
+
+    <!-- SIDE DRAWER NAVIGATION -->
+    <nav class="side-drawer" id="drawer">
+        <button class="close-menu" onclick="toggleMenu()">✕</button>
+        <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
+            
+            <div class="menu-item" onclick="filterCategory('New Arrivals')">NEW ARRIVALS</div>
+
+            <!-- WOMEN -->
+            <div>
+                <div class="menu-item" onclick="toggleSubmenu('women-submenu', this)">
+                    WOMEN <span>+</span>
+                </div>
+                <div class="submenu" id="women-submenu"></div>
+            </div>
+
+            <!-- MEN -->
+            <div>
+                <div class="menu-item" onclick="toggleSubmenu('men-submenu', this)">
+                    MEN <span>+</span>
+                </div>
+                <div class="submenu" id="men-submenu"></div>
+            </div>
+
+            <div class="menu-item" onclick="navigateTo('about-view')">ABOUT</div>
+            <div class="menu-item" onclick="navigateTo('faq-view')">FAQ</div>
+            <div class="menu-item" onclick="navigateTo('contact-view')">CONTACT US</div>
+
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header>
+        <div class="left-nav">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        </div>
+        <div class="brand" onclick="navigateTo('main-view')">HERITAGE</div>
+        <div class="right-nav">
+            <div class="currency-toggle" onclick="toggleCurrency()">NGN</div>
+            <div class="cart-icon">
+                BAG
+                <div class="cart-count" id="cartCount">0</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- VIEW 1: MAIN GRID -->
+    <div id="main-view" class="view-section">
+        <div class="product-grid" id="grid">
+            <!-- Items injected by JS -->
+        </div>
+        <footer>
+            <div>HERITAGE © 2026</div>
+            <div style="font-weight: 400; color: #666; margin-top:5px;">Lagos • London • New York</div>
+        </footer>
+    </div>
+
+    <!-- VIEW 2: PRODUCT DETAIL -->
+    <div id="product-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('main-view')">
+            <span>← Back to Collection</span>
+        </div>
+        
+        <div class="detail-gallery">
+            <div style="padding:40px; display:flex; align-items:center;">Loading...</div>
+        </div>
+        <div class="gallery-indicator">Swipe for details &rarr;</div>
+
+        <div class="detail-info">
+            <div style="margin-bottom: 30px;">
+                <div class="detail-title" id="p-title" style="font-size: 1.4rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px;">Product Name</div>
+                <div class="detail-price" id="p-price" style="font-size: 1.1rem; font-family: 'Courier New', monospace;">Price</div>
+            </div>
+
+            <div class="input-group">
+                <label>Bespoke Measurements <span style="color:red">*</span></label>
+                <textarea class="custom-measurements" placeholder="Neck // Chest // Sleeve // Waist // Agbada Length"></textarea>
+                <div style="font-size: 0.65rem; color: #666; margin-top: 5px; text-transform: uppercase;">Measurements in inches</div>
+            </div>
+
+            <div class="input-group" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;">
+                <label style="opacity: 0.6;">Alternative: Standard Sizing</label>
+                <select>
+                    <option value="">Select Standard Size...</option>
+                    <option>Small (36-38)</option>
+                    <option>Medium (38-40)</option>
+                    <option>Large (40-42)</option>
+                    <option>Extra Large (44+)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sticky-actions">
+            <button class="add-btn" onclick="addToCart()">Add to Bag</button>
+        </div>
+    </div>
+
+    <!-- VIEW 3: ABOUT / HELP -->
+    <div id="about-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
+        <div style="padding: 40px 20px;">
+            <h1 class="page-header">How can<br>we help?</h1>
+
+            <!-- Support Buttons -->
+            <div class="help-group">
+                <button class="help-btn" onclick="openPolicy('Questions')">Product Questions</button>
+                <button class="help-btn" onclick="openPolicy('Shipping')">Shipping</button>
+                <button class="help-btn" onclick="openPolicy('Returns')">Return/Exchange Policy</button>
+                <button class="help-btn" onclick="openPolicy('Orders')">Orders</button>
+                <button class="help-btn" onclick="openPolicy('Warranty')">Warranty</button>
+            </div>
+
+            <!-- Contact/Track Buttons -->
+            <div class="help-group">
+                 <button class="help-btn" style="background: #f8f8f8;" onclick="navigateTo('contact-view')">Track My Order</button>
+                 <a href="tel:7525822927" class="help-btn" style="background: #f8f8f8; text-align: center;">Call or Text Us at (752) 582-2927</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 4: POLICIES (Child of About) -->
+    <div id="policy-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('about-view')"><span>← Back to Help</span></div>
+        <div class="policy-content" id="policy-content">
+            <!-- Content Injected via JS -->
+        </div>
+    </div>
+
+    <!-- VIEW 5: FAQ -->
+    <div id="faq-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
+        <div class="faq-container">
+            <h1 class="page-header">Frequently Asked<br>Questions</h1>
+            
+            <div class="faq-item">
+                <div class="faq-question">How do I measure myself?</div>
+                <div class="faq-answer">Use a tape measure for your chest, waist, and sleeve length. For Agbada, measure from shoulder to desired hem length.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Shipping times?</div>
+                <div class="faq-answer">Lagos/Abuja: 1-3 Days. Nationwide: 3-5 Days. International (DHL): 7-14 Days.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Return Policy?</div>
+                <div class="faq-answer">Bespoke items are final sale. We offer free alterations for sizing errors.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Do you source fabric?</div>
+                <div class="faq-answer">Yes, our bespoke service includes fabric sourcing. Contact us for catalogs.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Payment methods?</div>
+                <div class="faq-answer">We accept Card, Bank Transfer, and USD payments via Stripe.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 6: CONTACT & TRACKING -->
+    <div id="contact-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
+        <div class="contact-container">
+            <h1 class="page-header">Contact<br>& Tracking</h1>
+
+            <div class="help-group">
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size: 0.8rem;">Track Order Status</label>
+                    <div style="display: flex; gap: 0;">
+                        <input type="text" placeholder="ORDER NO." class="tracking-input">
+                        <button class="tracking-btn">→</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-group">
+                 <a href="tel:7525822927" class="help-btn" style="background: #f8f8f8; text-align: center;">(752) 582-2927</a>
+                 <a href="mailto:support@heritage.com" class="help-btn" style="background: #f8f8f8; text-align: center;">support@heritage.com</a>
+                 <div class="help-btn" style="background: white; cursor: default; line-height: 1.4;">
+                    <span style="font-size:0.7rem; color:#888;">HEADQUARTERS</span><br>
+                    14 Admiralty Way,<br>
+                    Lekki Phase 1, Lagos,<br>
+                    Nigeria
+                 </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- CONFIG & DATA ---
+    
+    // UPDATED WITH IMGUR LINKS & CATEGORIES
+    const products = [
+        // WOMEN (8 Items)
+        { title: "Lace Boubou Luxury", price: 120000, img: "https://i.imgur.com/6vht6iA.jpg", category: "Women" },
+        { title: "Ankara Maxi Elegance", price: 45000, img: "https://i.imgur.com/SeXZWnD.jpg", category: "Women" },
+        { title: "Traditional Wrapper Set", price: 85000, img: "https://i.imgur.com/vY5PN1g.jpg", category: "Women" },
+        { title: "Modern Kaftan Dress", price: 60000, img: "https://i.imgur.com/lnD0pqL.jpg", category: "Women" },
+        { title: "Sculpted Sleeve Top", price: 35000, img: "https://i.imgur.com/GVxL1ga.jpg", category: "Women" },
+        { title: "Patterned Skirt Set", price: 55000, img: "https://i.imgur.com/lfeJ3bq.jpg", category: "Women" },
+        { title: "Ceremonial Gele Set", price: 150000, img: "https://i.imgur.com/al5RHLG.jpg", category: "Women" },
+        { title: "Casual Trad Two-Piece", price: 40000, img: "https://i.imgur.com/VBW2LIB.jpg", category: "Women" },
+
+        // MEN (11 Items)
+        { title: "Senator Suit (Teal)", price: 75000, img: "https://i.imgur.com/qyzGnCT.jpeg", category: "Men" },
+        { title: "Classic Agbada Navy", price: 160000, img: "https://i.imgur.com/qTSaV0I.jpg", category: "Men" },
+        { title: "Modern Safari Suit", price: 55000, img: "https://i.imgur.com/HWsyS8G.jpg", category: "Men" },
+        { title: "Short Sleeve Kaftan", price: 40000, img: "https://i.imgur.com/oOmE3yC.jpg", category: "Men" },
+        { title: "Embroidered Tunic", price: 50000, img: "https://i.imgur.com/cBXzpdr.jpg", category: "Men" },
+        { title: "Royal White Agbada", price: 180000, img: "https://i.imgur.com/EjQMpvX.jpg", category: "Men" },
+        { title: "Patterned Trad Shirt", price: 30000, img: "https://i.imgur.com/tdvF48J.jpg", category: "Men" },
+        { title: "Geometric Kaftan", price: 45000, img: "https://i.imgur.com/rPBanYX.jpg", category: "Men" },
+        { title: "Minimalist Senator", price: 50000, img: "https://i.imgur.com/JdEIRzk.jpg", category: "Men" },
+        { title: "Detailed Chest Kaftan", price: 60000, img: "https://i.imgur.com/nAGtNcs.jpg", category: "Men" },
+        { title: "Casual Friday Trad", price: 35000, img: "https://i.imgur.com/E2OuZzS.jpg", category: "Men" }
+    ];
+
+    const menCategories = ["Full Traditional Wear", "Tops Only", "Bottoms Only", "Accessories"];
+    const womenCategories = ["Dresses", "Two Piece Full Traditional", "Tops Only", "Bottoms Only", "Accessories"];
+    
+    // Policy Content Database
+    const policies = {
+        'Questions': '<h2>Product Questions</h2><p>Our team is available to answer specific questions about fabric weight, durability, and care instructions. Please use the contact form or call us for immediate assistance.</p>',
+        'Shipping': '<h2>Shipping Policy</h2><p>We ship worldwide via DHL Express. All shipments are insured. Tracking numbers are provided within 24 hours of dispatch. Local deliveries in Lagos are same-day if ordered before 12 PM.</p>',
+        'Returns': '<h2>Return & Exchange</h2><p>Bespoke items are made to your exact measurements and cannot be returned for a refund. We offer free adjustments if the fit is not perfect. Standard size items may be exchanged within 7 days.</p>',
+        'Orders': '<h2>Order Processing</h2><p>Standard orders take 3-5 business days to process. Bespoke orders require 7-14 days for production. Rush production is available for an additional fee.</p>',
+        'Warranty': '<h2>Heritage Warranty</h2><p>We guarantee the quality of our stitching and fabric for 6 months from purchase. If a seam opens or hardware fails, we will repair it free of charge.</p>'
+    };
+
+    let currentCurrency = 'NGN';
+    const rates = { 'NGN': 1, 'USD': 0.00065, 'GBP': 0.00052 }; 
+    const formatters = {
+        'NGN': new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }),
+        'USD': new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }),
+        'GBP': new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' })
+    };
+
+    let activeFilter = null;
+
+    // --- NAVIGATION ROUTER ---
+    function navigateTo(viewId) {
+        // Close menu if open
+        const drawer = document.getElementById('drawer');
+        const overlay = document.querySelector('.overlay');
+        if (drawer.classList.contains('open')) {
+            drawer.classList.remove('open');
+            overlay.classList.remove('active');
+        }
+
+        // Hide all views
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        
+        // Show target view
+        document.getElementById(viewId).classList.remove('hidden');
+        window.scrollTo(0,0);
+        
+        // Reset filter if going home without filter
+        if(viewId === 'main-view' && !activeFilter) {
+            renderGrid();
+        }
+    }
+
+    // --- INIT ---
+    function init() {
+        // Populate menus - CHANGED to generate DIVs instead of A tags
+        document.getElementById('men-submenu').innerHTML = menCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Men')">${c}</div>`).join('');
+        document.getElementById('women-submenu').innerHTML = womenCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Women')">${c}</div>`).join('');
+        
+        renderGrid();
+    }
+
+    // --- GRID LOGIC ---
+    function renderGrid(append = false) {
+        const grid = document.getElementById('grid');
+        if(!append) grid.innerHTML = '';
+        
+        let displayProducts = products;
+
+        // Apply Filter if active
+        if (activeFilter) {
+            if (activeFilter === 'Men') {
+                displayProducts = products.filter(p => p.category === 'Men');
+            } else if (activeFilter === 'Women') {
+                displayProducts = products.filter(p => p.category === 'Women');
+            }
+        }
+        
+        displayProducts.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.onclick = () => openProduct(p);
+            
+            let displayPrice = (p.price * rates[currentCurrency]);
+            let formatted = formatters[currentCurrency].format(displayPrice);
+
+            card.innerHTML = `
+                <div class="p-img-container"><img src="${p.img}" class="p-img" loading="lazy"></div>
+                <div class="p-info"><div>${p.title}</div><div class="price">${formatted}</div></div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // --- INTERACTIONS ---
+    function toggleMenu() {
+        document.getElementById('drawer').classList.toggle('open');
+        document.querySelector('.overlay').classList.toggle('active');
+    }
+
+    function toggleSubmenu(id, btn) {
+        const menu = document.getElementById(id);
+        const isActive = menu.classList.contains('active');
+        document.querySelectorAll('.submenu').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.menu-item span').forEach(el => el.innerText = '+');
+        
+        if (!isActive) {
+            menu.classList.add('active');
+            btn.querySelector('span').innerText = '-';
+        }
+    }
+
+    function toggleCurrency() {
+        const options = ['NGN', 'USD', 'GBP'];
+        currentCurrency = options[(options.indexOf(currentCurrency) + 1) % options.length];
+        document.querySelector('.currency-toggle').innerText = currentCurrency;
+        renderGrid(false);
+    }
+
+    function filterCategory(cat, gender = null) {
+        toggleMenu();
+        navigateTo('main-view');
+        
+        if (cat === 'New Arrivals') {
+            activeFilter = null; // Show all
+        } else if (gender) {
+            activeFilter = gender; // Show Men or Women specifically
+        } else {
+            activeFilter = null;
+        }
+
+        const grid = document.getElementById('grid');
+        grid.style.opacity = '0.5';
+        setTimeout(() => { grid.style.opacity = '1'; renderGrid(false); }, 300);
+    }
+
+    // --- PAGE SPECIFIC LOGIC ---
+    function openProduct(p) {
+        document.getElementById('p-title').innerText = p.title;
+        document.getElementById('p-price').innerText = formatters[currentCurrency].format(p.price * rates[currentCurrency]);
+        
+        // Gallery Simulation
+        const gal = document.querySelector('.detail-gallery');
+        gal.innerHTML = `
+            <img src="${p.img}" class="gallery-img">
+            <img src="${p.img}" class="gallery-img" style="filter: contrast(120%) grayscale(100%);">
+            <img src="${p.img}" class="gallery-img" style="transform: scale(1.3);">
+        `;
+        navigateTo('product-view');
+    }
+
+    function openPolicy(type) {
+        const content = policies[type] || '<p>Content loading...</p>';
+        document.getElementById('policy-content').innerHTML = `<h1>${type}</h1>${content}`;
+        navigateTo('policy-view');
+    }
+
+    function addToCart() {
+        const btn = document.querySelector('.add-btn');
+        const count = document.getElementById('cartCount');
+        const val = parseInt(count.innerText) + 1;
+        
+        btn.innerText = "ADDED TO BAG";
+        btn.style.background = "#444";
+        count.innerText = val;
+        count.style.display = 'flex';
+        
+        setTimeout(() => {
+            btn.innerText = "ADD TO BAG";
+            btn.style.background = "black";
+            navigateTo('main-view');
+        }, 800);
+    }
+
+    // Start
+    init();
+
+    // Infinite Scroll
+    window.addEventListener('scroll', () => {
+        if(!document.getElementById('main-view').classList.contains('hidden')) {
+            if (document.documentElement.scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 50) {
+                // In a real app we would load more, here we just loop the existing filter set
+                // renderGrid(true); 
+            }
+        }
+    });
+
+</script>
+</body>
+</html>
+
+
