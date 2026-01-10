@@ -173,7 +173,14 @@
         justify-content: center;
         overflow: hidden;
     }
-    .p-img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+    .p-img { 
+        width: 100%; 
+        height: 100%; 
+        object-fit: contain;
+        object-position: center bottom;
+        mix-blend-mode: multiply; 
+        padding: 5px;
+    }
     .p-info {
         text-align: left;
         text-transform: uppercase;
@@ -260,13 +267,70 @@
         border-bottom: 1px solid black; text-transform: uppercase; color: #666;
     }
     .detail-info { padding: 25px 20px; padding-bottom: 100px; }
-    .input-group { margin-bottom: 35px; }
-    label { display: block; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; font-size: 0.7rem; letter-spacing: 0.5px; }
-    .custom-measurements {
-        width: 100%; height: 120px; border: 2px solid black; padding: 15px;
-        font-family: 'Courier New', monospace; font-size: 0.9rem; resize: none;
-        border-radius: 0; background: #fff; appearance: none;
+    
+    /* NEW MEASUREMENT MATRIX STYLES */
+    .matrix-container {
+        border: 1px solid black;
+        padding: 15px;
+        background: #fdfdfd;
     }
+    .unit-toggle-group {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 15px;
+        font-size: 0.7rem;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+    .unit-btn {
+        padding: 5px 10px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        opacity: 0.4;
+    }
+    .unit-btn.active {
+        border: 1px solid black;
+        opacity: 1;
+    }
+    .matrix-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    .matrix-field label {
+        display: block;
+        font-size: 0.65rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        color: #555;
+    }
+    .matrix-input {
+        width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 0;
+        padding: 8px;
+        font-family: 'Courier New', monospace;
+        font-size: 1rem;
+        color: black;
+    }
+    .matrix-input:focus {
+        border-color: black;
+        background: #fff;
+    }
+
+    .input-group { margin-bottom: 35px; }
+    /* Overriding old label style for broader usage if needed */
+    .section-label { 
+        display: block; 
+        font-weight: 900; 
+        text-transform: uppercase; 
+        margin-bottom: 8px; 
+        font-size: 0.7rem; 
+        letter-spacing: 0.5px; 
+    }
+
     select {
         width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid black;
         background: white; border-radius: 0; font-family: inherit; font-size: 0.9rem;
@@ -299,6 +363,7 @@
         <button class="close-menu" onclick="toggleMenu()">✕</button>
         <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
             
+            <div class="menu-item" onclick="filterCategory('Best Sellers')">BEST SELLERS</div>
             <div class="menu-item" onclick="filterCategory('New Arrivals')">NEW ARRIVALS</div>
 
             <!-- WOMEN -->
@@ -316,6 +381,18 @@
                 </div>
                 <div class="submenu" id="men-submenu"></div>
             </div>
+
+            <!-- KIDS -->
+            <div>
+                <div class="menu-item" onclick="toggleSubmenu('kids-submenu', this)">
+                    KIDS <span>+</span>
+                </div>
+                <div class="submenu" id="kids-submenu"></div>
+            </div>
+
+            <div class="menu-item" onclick="filterCategory('His & Hers')">HIS & HERS</div>
+            <div class="menu-item" onclick="filterCategory('Family Sets')">FAMILY SETS</div>
+            <div class="menu-item" onclick="filterCategory('Sales & Clearance')">SALES & CLEARANCE</div>
 
             <div class="menu-item" onclick="navigateTo('about-view')">ABOUT</div>
             <div class="menu-item" onclick="navigateTo('faq-view')">FAQ</div>
@@ -367,14 +444,49 @@
                 <div class="detail-price" id="p-price" style="font-size: 1.1rem; font-family: 'Courier New', monospace;">Price</div>
             </div>
 
+            <!-- UPDATED: BESPOKE MEASUREMENT MATRIX -->
             <div class="input-group">
-                <label>Bespoke Measurements <span style="color:red">*</span></label>
-                <textarea class="custom-measurements" placeholder="Neck // Chest // Sleeve // Waist // Agbada Length"></textarea>
-                <div style="font-size: 0.65rem; color: #666; margin-top: 5px; text-transform: uppercase;">Measurements in inches</div>
+                <div class="section-label">Bespoke Measurements <span style="color:red">*</span></div>
+                
+                <div class="matrix-container">
+                    <!-- Unit Toggle -->
+                    <div class="unit-toggle-group">
+                        <div class="unit-btn active" id="btn-in" onclick="setUnit('in')">INCHES</div>
+                        <div class="unit-btn" id="btn-cm" onclick="setUnit('cm')">CM</div>
+                    </div>
+                    
+                    <!-- Inputs Grid -->
+                    <div class="matrix-grid">
+                        <div class="matrix-field">
+                            <label>Neck</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                        <div class="matrix-field">
+                            <label>Chest/Bust</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                        <div class="matrix-field">
+                            <label>Sleeve</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                        <div class="matrix-field">
+                            <label>Waist</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                        <div class="matrix-field">
+                            <label>Top Length</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                        <div class="matrix-field">
+                            <label>Trouser Length</label>
+                            <input type="number" class="matrix-input" placeholder="0">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="input-group" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;">
-                <label style="opacity: 0.6;">Alternative: Standard Sizing</label>
+                <label class="section-label" style="opacity: 0.6;">Alternative: Standard Sizing</label>
                 <select>
                     <option value="">Select Standard Size...</option>
                     <option>Small (36-38)</option>
@@ -482,34 +594,43 @@
 <script>
     // --- CONFIG & DATA ---
     
-    // UPDATED WITH IMGUR LINKS & CATEGORIES
+    // UPDATED WITH NEW MASTER LIST
     const products = [
-        // WOMEN (8 Items)
-        { title: "Lace Boubou Luxury", price: 120000, img: "https://i.imgur.com/6vht6iA.jpg", category: "Women" },
-        { title: "Ankara Maxi Elegance", price: 45000, img: "https://i.imgur.com/SeXZWnD.jpg", category: "Women" },
-        { title: "Traditional Wrapper Set", price: 85000, img: "https://i.imgur.com/vY5PN1g.jpg", category: "Women" },
-        { title: "Modern Kaftan Dress", price: 60000, img: "https://i.imgur.com/lnD0pqL.jpg", category: "Women" },
-        { title: "Sculpted Sleeve Top", price: 35000, img: "https://i.imgur.com/GVxL1ga.jpg", category: "Women" },
-        { title: "Patterned Skirt Set", price: 55000, img: "https://i.imgur.com/lfeJ3bq.jpg", category: "Women" },
-        { title: "Ceremonial Gele Set", price: 150000, img: "https://i.imgur.com/al5RHLG.jpg", category: "Women" },
-        { title: "Casual Trad Two-Piece", price: 40000, img: "https://i.imgur.com/VBW2LIB.jpg", category: "Women" },
+        // --- MEN ---
+        { title: "Brown Embroidered Formal Tunic Set", price: 85000, img: "https://i.imgur.com/OgpmqQj.jpeg", category: "Men" },
+        { title: "Gold Patterned Draped Wrapper (Kente)", price: 120000, img: "https://i.imgur.com/j3zfuiy.jpeg", category: "Men" },
+        { title: "Black & Gold Regal Set (Isiagu)", price: 95000, img: "https://i.imgur.com/ZiBQqlL.jpeg", category: "Men" },
+        { title: "Purple Patterned Short-Sleeve Set", price: 45000, img: "https://i.imgur.com/WfzQlIv.jpeg", category: "Men" },
+        { title: "Black Velvet Formal Robe (Agbada)", price: 180000, img: "https://i.imgur.com/yWyXwm8.jpeg", category: "Men" },
+        { title: "Burgundy Striped Formal Robe (Agbada)", price: 160000, img: "https://i.imgur.com/nJ4BLOx.jpeg", category: "Men" },
+        { title: "Multicolor Print Short-Sleeve Set (Ankara)", price: 40000, img: "https://i.imgur.com/GjxQko3.jpeg", category: "Men" },
+        { title: "Indigo Symbol Print Set (Adire)", price: 55000, img: "https://i.imgur.com/vixbnqO.jpeg", category: "Men" },
+        { title: "Orange Geometric Long-Sleeve Set", price: 50000, img: "https://i.imgur.com/lKdrUAv.jpeg", category: "Men" },
+        { title: "Burgundy Regal Short-Sleeve Set (Isiagu)", price: 90000, img: "https://i.imgur.com/y2pv4Ub.jpeg", category: "Men" },
+        { title: "Burgundy Velvet Formal Robe (Agbada)", price: 175000, img: "https://i.imgur.com/LQ2xwnb.jpeg", category: "Men" },
+        { title: "Black & White Sleeveless Set (Adire)", price: 42000, img: "https://i.imgur.com/NfCnnwQ.jpeg", category: "Men" },
+        { title: "Black Embroidered Formal Robe (Agbada)", price: 150000, img: "https://i.imgur.com/RHAENpJ.jpeg", category: "Men" },
+        { title: "Navy Embroidered Formal Robe (Agbada)", price: 155000, img: "https://i.imgur.com/vdtVIxP.jpeg", category: "Men" },
+        { title: "Emerald Green Royal Robe (Agbada)", price: 190000, img: "https://i.imgur.com/HHn2ayI.jpeg", category: "Men" },
 
-        // MEN (11 Items)
-        { title: "Senator Suit (Teal)", price: 75000, img: "https://i.imgur.com/qyzGnCT.jpeg", category: "Men" },
-        { title: "Classic Agbada Navy", price: 160000, img: "https://i.imgur.com/qTSaV0I.jpg", category: "Men" },
-        { title: "Modern Safari Suit", price: 55000, img: "https://i.imgur.com/HWsyS8G.jpg", category: "Men" },
-        { title: "Short Sleeve Kaftan", price: 40000, img: "https://i.imgur.com/oOmE3yC.jpg", category: "Men" },
-        { title: "Embroidered Tunic", price: 50000, img: "https://i.imgur.com/cBXzpdr.jpg", category: "Men" },
-        { title: "Royal White Agbada", price: 180000, img: "https://i.imgur.com/EjQMpvX.jpg", category: "Men" },
-        { title: "Patterned Trad Shirt", price: 30000, img: "https://i.imgur.com/tdvF48J.jpg", category: "Men" },
-        { title: "Geometric Kaftan", price: 45000, img: "https://i.imgur.com/rPBanYX.jpg", category: "Men" },
-        { title: "Minimalist Senator", price: 50000, img: "https://i.imgur.com/JdEIRzk.jpg", category: "Men" },
-        { title: "Detailed Chest Kaftan", price: 60000, img: "https://i.imgur.com/nAGtNcs.jpg", category: "Men" },
-        { title: "Casual Friday Trad", price: 35000, img: "https://i.imgur.com/E2OuZzS.jpg", category: "Men" }
+        // --- WOMEN ---
+        { title: "Rose Patterned Draped Wrapper Set", price: 80000, img: "https://i.imgur.com/NAoJzQ4.jpeg", category: "Women" },
+        { title: "Aqua Beaded Lace Evening Gown", price: 140000, img: "https://i.imgur.com/1K4JRYh.jpeg", category: "Women" },
+        { title: "Indigo & Bronze Peplum Wrapper", price: 75000, img: "https://i.imgur.com/qXBeCK6.jpeg", category: "Women" },
+        { title: "Crimson Structured Peplum Set", price: 85000, img: "https://i.imgur.com/R8fbRtJ.jpeg", category: "Women" },
+        { title: "Black & Gold Sculpted Gown (Ankara)", price: 95000, img: "https://i.imgur.com/sAv6LKb.jpeg", category: "Women" },
+        { title: "Burgundy Velvet Beaded Set", price: 110000, img: "https://i.imgur.com/yhRRrgg.jpeg", category: "Women" },
+        { title: "Orange Floral Formal Dress (Ankara)", price: 65000, img: "https://i.imgur.com/5RRUDQm.jpeg", category: "Women" },
+        { title: "Plum Beaded Lace Evening Gown", price: 145000, img: "https://i.imgur.com/X0PIagr.jpeg", category: "Women" },
+        { title: "Red Plaid Strapless Wrapper Set", price: 70000, img: "https://i.imgur.com/o6aOp3s.jpeg", category: "Women" },
+        { title: "Burgundy Strapless Draped Gown", price: 90000, img: "https://i.imgur.com/ueoDrAM.jpeg", category: "Women" },
+        { title: "Copper Off-Shoulder Gown (Ankara)", price: 85000, img: "https://i.imgur.com/F8hq1p0.jpeg", category: "Women" },
+        { title: "Black Velvet Regal Mini Set (Isiagu)", price: 100000, img: "https://i.imgur.com/0S5WIPI.jpeg", category: "Women" }
     ];
 
     const menCategories = ["Full Traditional Wear", "Tops Only", "Bottoms Only", "Accessories"];
     const womenCategories = ["Dresses", "Two Piece Full Traditional", "Tops Only", "Bottoms Only", "Accessories"];
+    const kidsCategories = ["Full Traditional", "Tops Only", "Bottoms Only", "Accessories"];
     
     // Policy Content Database
     const policies = {
@@ -558,6 +679,7 @@
         // Populate menus - CHANGED to generate DIVs instead of A tags
         document.getElementById('men-submenu').innerHTML = menCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Men')">${c}</div>`).join('');
         document.getElementById('women-submenu').innerHTML = womenCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Women')">${c}</div>`).join('');
+        document.getElementById('kids-submenu').innerHTML = kidsCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Kids')">${c}</div>`).join('');
         
         renderGrid();
     }
@@ -575,6 +697,8 @@
                 displayProducts = products.filter(p => p.category === 'Men');
             } else if (activeFilter === 'Women') {
                 displayProducts = products.filter(p => p.category === 'Women');
+            } else if (activeFilter === 'Kids') {
+                displayProducts = []; 
             }
         }
         
@@ -648,7 +772,25 @@
             <img src="${p.img}" class="gallery-img" style="filter: contrast(120%) grayscale(100%);">
             <img src="${p.img}" class="gallery-img" style="transform: scale(1.3);">
         `;
+        
+        // Clean up any old inputs if necessary (optional)
+        document.querySelectorAll('.matrix-input').forEach(input => input.value = '');
+        
         navigateTo('product-view');
+    }
+
+    // NEW FUNCTION: Set Unit
+    function setUnit(unit) {
+        const btnIn = document.getElementById('btn-in');
+        const btnCm = document.getElementById('btn-cm');
+        
+        if (unit === 'in') {
+            btnIn.classList.add('active');
+            btnCm.classList.remove('active');
+        } else {
+            btnCm.classList.add('active');
+            btnIn.classList.remove('active');
+        }
     }
 
     function openPolicy(type) {
