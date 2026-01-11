@@ -48,7 +48,7 @@
     .left-nav, .right-nav { display: flex; gap: 15px; align-items: center; }
     .menu-btn { font-size: 1.5rem; line-height: 1; }
     
-    /* Currency & Flag Styles - UPDATED */
+    /* Currency & Flag Styles */
     .currency-wrapper {
         display: flex;
         align-items: center;
@@ -100,7 +100,7 @@
     .hero-container {
         position: relative;
         width: 100%;
-        height: 65vh; /* Adjust height as needed */
+        height: 65vh; 
         overflow: hidden;
         border-bottom: 1px solid black;
         background: #000;
@@ -109,7 +109,9 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 0.7; /* Slight dim for text readability */
+        opacity: 0.7; 
+        /* CRITICAL FIX: Hide controls and prevent clicking */
+        pointer-events: none; 
     }
     .hero-overlay {
         position: absolute;
@@ -238,12 +240,11 @@
     }
     .product-card:active { background: #f0f0f0; }
     
-    /* --- UPDATED IMAGE STYLES FOR LARGER SIZE --- */
     .p-img-container {
         width: 100%;
-        height: 85%; /* Increased from 75% to 85% */
+        height: 85%;
         display: flex;
-        align-items: flex-end; /* Align bottom to ground figure */
+        align-items: flex-end;
         justify-content: center;
         overflow: hidden;
     }
@@ -253,17 +254,16 @@
         object-fit: contain;
         object-position: center bottom;
         mix-blend-mode: multiply; 
-        padding: 0; /* Removed padding to maximize size */
+        padding: 0;
     }
-    
     .p-info {
         text-align: left;
         text-transform: uppercase;
         font-size: 0.7rem;
         font-weight: 700;
         line-height: 1.2;
-        margin-top: 5px; /* Reduced top margin */
-        height: 15%; /* Allocated remaining space */
+        margin-top: 5px;
+        height: 15%;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -508,7 +508,7 @@
         <!-- NEW HERO VIDEO SECTION (UPDATED LINK) -->
         <div class="hero-container">
             <!-- Updated to Local Video File 'heritagehero.mp4' with Poster Fallback -->
-            <video class="hero-video" autoplay muted loop playsinline poster="./poster.jpg">
+            <video id="heroVideo" class="hero-video" autoplay muted loop playsinline webkit-playsinline poster="./poster.jpg">
                 <source src="./heritagehero.mp4" type="video/mp4">
             </video>
             <div class="hero-overlay">
@@ -789,6 +789,17 @@
         if(viewId === 'main-view' && !activeFilter) {
             renderGrid();
         }
+        
+        // --- FORCE VIDEO PLAY ON HOME NAVIGATION ---
+        if (viewId === 'main-view') {
+            const video = document.getElementById('heroVideo');
+            if (video) {
+                video.muted = true; // Ensure it's muted
+                video.play().catch(function(error) {
+                    console.log("Video play failed:", error);
+                });
+            }
+        }
     }
 
     // --- INIT ---
@@ -799,6 +810,15 @@
         document.getElementById('kids-submenu').innerHTML = kidsCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Kids')">${c}</div>`).join('');
         
         renderGrid();
+        
+        // --- FORCE VIDEO PLAY ON LOAD ---
+        const video = document.getElementById('heroVideo');
+        if (video) {
+            video.muted = true;
+            video.play().catch(function(error) {
+                console.log("Auto-play failed:", error);
+            });
+        }
     }
 
     // --- GRID LOGIC ---
