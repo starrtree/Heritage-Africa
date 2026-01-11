@@ -110,7 +110,6 @@
         height: 100%;
         object-fit: cover;
         opacity: 0.7; 
-        /* CRITICAL FIX: Hide controls and prevent clicking */
         pointer-events: none; 
     }
     .hero-overlay {
@@ -287,46 +286,49 @@
         z-index: 900;
     }
 
-    /* --- ABOUT / HELP PAGE --- */
-    .help-btn {
-        width: 100%;
-        padding: 20px;
-        border: 1px solid black;
-        text-align: left;
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: 0.85rem;
-        background: white;
-        transition: all 0.2s;
-        display: block;
-        color: black;
-        letter-spacing: 0.5px;
+    /* --- BAG/CART STYLES --- */
+    .bag-container { padding: 20px; }
+    .bag-item {
+        display: flex;
+        gap: 15px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
     }
-    .help-btn:active { background: black; color: white; }
-    .help-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
-
-    /* --- FAQ PAGE --- */
-    .faq-container { padding: 40px 20px; }
-    .faq-item { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
-    .faq-question { font-weight: 900; text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px; letter-spacing: 0.5px; }
-    .faq-answer { font-size: 0.85rem; line-height: 1.5; color: #444; }
-
-    /* --- CONTACT PAGE --- */
-    .contact-container { padding: 40px 20px; }
-    .tracking-input {
-        width: 100%;
-        border: 1px solid black;
-        padding: 15px;
-        border-radius: 0;
-        font-family: inherit;
-        font-size: 0.9rem;
+    .bag-item-img {
+        width: 80px;
+        height: 100px;
+        object-fit: cover;
+        background: #f9f9f9;
+        border: 1px solid #eee;
     }
-    .tracking-btn {
+    .bag-item-details { flex: 1; }
+    .bag-item-title { font-weight: 900; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 5px; }
+    .bag-item-meta { font-size: 0.7rem; color: #666; margin-bottom: 5px; }
+    .bag-item-price { font-family: 'Courier New', monospace; font-size: 0.9rem; font-weight: bold; }
+    .remove-btn { 
+        font-size: 0.7rem; text-transform: uppercase; text-decoration: underline; color: #999; margin-top: 10px; cursor: pointer;
+    }
+    .bag-summary {
+        margin-top: 40px;
+        border-top: 2px solid black;
+        padding-top: 20px;
+    }
+    .summary-row {
+        display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem;
+    }
+    .total-row {
+        display: flex; justify-content: space-between; font-weight: 900; font-size: 1.2rem; margin-top: 20px; margin-bottom: 20px;
+    }
+    .checkout-btn {
+        width: 100%;
         background: black;
         color: white;
-        padding: 0 25px;
-        font-weight: bold;
+        padding: 18px;
         text-transform: uppercase;
+        font-weight: 900;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
     }
 
     /* --- PRODUCT DETAIL --- */
@@ -423,10 +425,33 @@
         text-transform: uppercase; font-weight: 900; font-size: 0.9rem; letter-spacing: 1px;
     }
     
-    /* --- POLICY PAGE --- */
-    .policy-content { padding: 40px 20px; font-size: 0.85rem; line-height: 1.6; }
+    /* --- GENERAL PAGE STYLES --- */
+    .help-btn {
+        width: 100%;
+        padding: 20px;
+        border: 1px solid black;
+        text-align: left;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: white;
+        transition: all 0.2s;
+        display: block;
+        color: black;
+        letter-spacing: 0.5px;
+    }
+    .help-btn:active { background: black; color: white; }
+    .help-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+    
+    .contact-container, .faq-container, .policy-content { padding: 40px 20px; }
+    .faq-item { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+    .faq-question { font-weight: 900; text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px; }
+    .faq-answer, .policy-content { font-size: 0.85rem; line-height: 1.6; }
     .policy-content h2 { margin-top: 30px; margin-bottom: 15px; font-size: 1.1rem; }
     
+    .tracking-input { width: 100%; border: 1px solid black; padding: 15px; border-radius: 0; font-family: inherit; }
+    .tracking-btn { background: black; color: white; padding: 0 25px; font-weight: bold; text-transform: uppercase; }
+
     footer { padding: 60px 20px; text-align: left; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; border-top: 1px solid black; margin-top: 50px; }
 
 </style>
@@ -444,27 +469,18 @@
             <div class="menu-item" onclick="filterCategory('Best Sellers')">BEST SELLERS</div>
             <div class="menu-item" onclick="filterCategory('New Arrivals')">NEW ARRIVALS</div>
 
-            <!-- WOMEN -->
             <div>
-                <div class="menu-item" onclick="toggleSubmenu('women-submenu', this)">
-                    WOMEN <span>+</span>
-                </div>
+                <div class="menu-item" onclick="toggleSubmenu('women-submenu', this)">WOMEN <span>+</span></div>
                 <div class="submenu" id="women-submenu"></div>
             </div>
 
-            <!-- MEN -->
             <div>
-                <div class="menu-item" onclick="toggleSubmenu('men-submenu', this)">
-                    MEN <span>+</span>
-                </div>
+                <div class="menu-item" onclick="toggleSubmenu('men-submenu', this)">MEN <span>+</span></div>
                 <div class="submenu" id="men-submenu"></div>
             </div>
 
-            <!-- KIDS -->
             <div>
-                <div class="menu-item" onclick="toggleSubmenu('kids-submenu', this)">
-                    KIDS <span>+</span>
-                </div>
+                <div class="menu-item" onclick="toggleSubmenu('kids-submenu', this)">KIDS <span>+</span></div>
                 <div class="submenu" id="kids-submenu"></div>
             </div>
 
@@ -486,7 +502,6 @@
         </div>
         <div class="brand" onclick="navigateTo('main-view')">HERITAGE</div>
         <div class="right-nav">
-            <!-- UPDATED CURRENCY TOGGLE WITH FLAGS AND SYMBOLS -->
             <div class="currency-wrapper" onclick="toggleCurrency()">
                 <img id="header-flag" src="https://flagcdn.com/w40/ng.png" alt="Flag" class="flag-icon">
                 <div class="currency-info">
@@ -495,7 +510,7 @@
                 </div>
             </div>
             
-            <div class="cart-icon">
+            <div class="cart-icon" onclick="openBag()">
                 BAG
                 <div class="cart-count" id="cartCount">0</div>
             </div>
@@ -504,10 +519,7 @@
 
     <!-- VIEW 1: MAIN GRID -->
     <div id="main-view" class="view-section">
-        
-        <!-- NEW HERO VIDEO SECTION (UPDATED LINK) -->
         <div class="hero-container">
-            <!-- Updated to Local Video File 'heritagehero.mp4' with Poster Fallback -->
             <video id="heroVideo" class="hero-video" autoplay muted loop playsinline webkit-playsinline poster="./poster.jpg">
                 <source src="./heritagehero.mp4" type="video/mp4">
             </video>
@@ -516,10 +528,7 @@
                 <div class="hero-sub">EST. 2026</div>
             </div>
         </div>
-
-        <div class="product-grid" id="grid">
-            <!-- Items injected by JS -->
-        </div>
+        <div class="product-grid" id="grid"></div>
         <footer>
             <div>HERITAGE © 2026</div>
             <div style="font-weight: 400; color: #666; margin-top:5px;">Lagos • London • New York</div>
@@ -528,10 +537,7 @@
 
     <!-- VIEW 2: PRODUCT DETAIL -->
     <div id="product-view" class="view-section hidden">
-        <div class="back-nav" onclick="navigateTo('main-view')">
-            <span>← Back to Collection</span>
-        </div>
-        
+        <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back to Collection</span></div>
         <div class="detail-gallery">
             <div style="padding:40px; display:flex; align-items:center;">Loading...</div>
         </div>
@@ -546,47 +552,25 @@
             <!-- BESPOKE MEASUREMENT MATRIX -->
             <div class="input-group">
                 <div class="section-label">Bespoke Measurements <span style="color:red">*</span></div>
-                
                 <div class="matrix-container">
-                    <!-- Unit Toggle -->
                     <div class="unit-toggle-group">
                         <div class="unit-btn active" id="btn-in" onclick="setUnit('in')">INCHES</div>
                         <div class="unit-btn" id="btn-cm" onclick="setUnit('cm')">CM</div>
                     </div>
-                    
-                    <!-- Inputs Grid -->
                     <div class="matrix-grid">
-                        <div class="matrix-field">
-                            <label>Neck</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
-                        <div class="matrix-field">
-                            <label>Chest/Bust</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
-                        <div class="matrix-field">
-                            <label>Sleeve</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
-                        <div class="matrix-field">
-                            <label>Waist</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
-                        <div class="matrix-field">
-                            <label>Top Length</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
-                        <div class="matrix-field">
-                            <label>Trouser Length</label>
-                            <input type="number" class="matrix-input" placeholder="0">
-                        </div>
+                        <div class="matrix-field"><label>Neck</label><input type="number" class="matrix-input" id="m-neck" placeholder="0"></div>
+                        <div class="matrix-field"><label>Chest/Bust</label><input type="number" class="matrix-input" id="m-chest" placeholder="0"></div>
+                        <div class="matrix-field"><label>Sleeve</label><input type="number" class="matrix-input" id="m-sleeve" placeholder="0"></div>
+                        <div class="matrix-field"><label>Waist</label><input type="number" class="matrix-input" id="m-waist" placeholder="0"></div>
+                        <div class="matrix-field"><label>Top Length</label><input type="number" class="matrix-input" id="m-top" placeholder="0"></div>
+                        <div class="matrix-field"><label>Trouser Length</label><input type="number" class="matrix-input" id="m-pant" placeholder="0"></div>
                     </div>
                 </div>
             </div>
 
             <div class="input-group" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;">
                 <label class="section-label" style="opacity: 0.6;">Alternative: Standard Sizing</label>
-                <select>
+                <select id="standard-size">
                     <option value="">Select Standard Size...</option>
                     <option>Small (36-38)</option>
                     <option>Medium (38-40)</option>
@@ -601,13 +585,31 @@
         </div>
     </div>
 
-    <!-- VIEW 3: ABOUT / HELP -->
+    <!-- VIEW 3: BAG / CART (NEW) -->
+    <div id="bag-view" class="view-section hidden">
+        <div class="back-nav" onclick="navigateTo('main-view')"><span>← Continue Shopping</span></div>
+        <div class="bag-container">
+            <h1 style="font-size: 2rem; font-weight: 900; text-transform: uppercase; margin-bottom: 30px;">Your Bag</h1>
+            
+            <div id="bag-items-container">
+                <!-- Items injected via JS -->
+                <div style="text-align:center; padding: 40px; color: #999;">Your bag is empty.</div>
+            </div>
+
+            <div class="bag-summary" id="bag-summary" style="display:none;">
+                <div class="summary-row"><span>Subtotal</span><span id="bag-subtotal"></span></div>
+                <div class="summary-row"><span>Shipping</span><span>Calculated at next step</span></div>
+                <div class="total-row"><span>Total</span><span id="bag-total"></span></div>
+                <button class="checkout-btn" onclick="startCheckout()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 4: ABOUT / HELP -->
     <div id="about-view" class="view-section hidden">
         <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
         <div style="padding: 40px 20px;">
             <h1 class="page-header">How can<br>we help?</h1>
-
-            <!-- Support Buttons -->
             <div class="help-group">
                 <button class="help-btn" onclick="openPolicy('Questions')">Product Questions</button>
                 <button class="help-btn" onclick="openPolicy('Shipping')">Shipping</button>
@@ -615,8 +617,6 @@
                 <button class="help-btn" onclick="openPolicy('Orders')">Orders</button>
                 <button class="help-btn" onclick="openPolicy('Warranty')">Warranty</button>
             </div>
-
-            <!-- Contact/Track Buttons -->
             <div class="help-group">
                  <button class="help-btn" style="background: #f8f8f8;" onclick="navigateTo('contact-view')">Track My Order</button>
                  <a href="tel:7525822927" class="help-btn" style="background: #f8f8f8; text-align: center;">Call or Text Us at (752) 582-2927</a>
@@ -624,20 +624,17 @@
         </div>
     </div>
 
-    <!-- VIEW 4: POLICIES (Child of About) -->
+    <!-- VIEW 5: POLICIES -->
     <div id="policy-view" class="view-section hidden">
         <div class="back-nav" onclick="navigateTo('about-view')"><span>← Back to Help</span></div>
-        <div class="policy-content" id="policy-content">
-            <!-- Content Injected via JS -->
-        </div>
+        <div class="policy-content" id="policy-content"></div>
     </div>
 
-    <!-- VIEW 5: FAQ -->
+    <!-- VIEW 6: FAQ -->
     <div id="faq-view" class="view-section hidden">
         <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
         <div class="faq-container">
             <h1 class="page-header">Frequently Asked<br>Questions</h1>
-            
             <div class="faq-item">
                 <div class="faq-question">How do I measure myself?</div>
                 <div class="faq-answer">Use a tape measure for your chest, waist, and sleeve length. For Agbada, measure from shoulder to desired hem length.</div>
@@ -650,23 +647,14 @@
                 <div class="faq-question">Return Policy?</div>
                 <div class="faq-answer">Bespoke items are final sale. We offer free alterations for sizing errors.</div>
             </div>
-            <div class="faq-item">
-                <div class="faq-question">Do you source fabric?</div>
-                <div class="faq-answer">Yes, our bespoke service includes fabric sourcing. Contact us for catalogs.</div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">Payment methods?</div>
-                <div class="faq-answer">We accept Card, Bank Transfer, and USD payments via Stripe.</div>
-            </div>
         </div>
     </div>
 
-    <!-- VIEW 6: CONTACT & TRACKING -->
+    <!-- VIEW 7: CONTACT -->
     <div id="contact-view" class="view-section hidden">
         <div class="back-nav" onclick="navigateTo('main-view')"><span>← Back</span></div>
         <div class="contact-container">
             <h1 class="page-header">Contact<br>& Tracking</h1>
-
             <div class="help-group">
                 <div style="margin-bottom: 20px;">
                     <label style="font-size: 0.8rem;">Track Order Status</label>
@@ -676,7 +664,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="help-group">
                  <a href="tel:7525822927" class="help-btn" style="background: #f8f8f8; text-align: center;">(752) 582-2927</a>
                  <a href="mailto:support@heritage.com" class="help-btn" style="background: #f8f8f8; text-align: center;">support@heritage.com</a>
@@ -691,9 +678,13 @@
     </div>
 
 <script>
+    // --- STATE MANAGEMENT ---
+    let cart = []; // Holds cart items
+    let currentProduct = null; // Currently viewing product
+    let currentCurrency = 'NGN';
+    let activeFilter = null;
+
     // --- CONFIG & DATA ---
-    
-    // UPDATED WITH NEW MASTER LIST
     const products = [
         // --- MEN ---
         { title: "Brown Embroidered Formal Tunic Set", price: 85000, img: "https://i.imgur.com/OgpmqQj.jpeg", category: "Men" },
@@ -731,7 +722,7 @@
     const womenCategories = ["Dresses", "Two Piece Full Traditional", "Tops Only", "Bottoms Only", "Accessories"];
     const kidsCategories = ["Full Traditional", "Tops Only", "Bottoms Only", "Accessories"];
     
-    // Policy Content Database
+    // Policy Content
     const policies = {
         'Questions': '<h2>Product Questions</h2><p>Our team is available to answer specific questions about fabric weight, durability, and care instructions. Please use the contact form or call us for immediate assistance.</p>',
         'Shipping': '<h2>Shipping Policy</h2><p>We ship worldwide via DHL Express. All shipments are insured. Tracking numbers are provided within 24 hours of dispatch. Local deliveries in Lagos are same-day if ordered before 12 PM.</p>',
@@ -740,25 +731,9 @@
         'Warranty': '<h2>Heritage Warranty</h2><p>We guarantee the quality of our stitching and fabric for 6 months from purchase. If a seam opens or hardware fails, we will repair it free of charge.</p>'
     };
 
-    let currentCurrency = 'NGN';
-    // UPDATED RATES WITH GHS
     const rates = { 'NGN': 1, 'USD': 0.00065, 'GBP': 0.00052, 'GHS': 0.01 }; 
-    // UPDATED FLAG MAP
-    const flags = {
-        'NGN': 'https://flagcdn.com/w40/ng.png',
-        'USD': 'https://flagcdn.com/w40/us.png',
-        'GBP': 'https://flagcdn.com/w40/gb.png',
-        'GHS': 'https://flagcdn.com/w40/gh.png'
-    };
-    
-    // SYMBOL MAP
-    const symbols = {
-        'NGN': '₦',
-        'USD': '$',
-        'GBP': '£',
-        'GHS': '₵'
-    };
-
+    const flags = { 'NGN': 'https://flagcdn.com/w40/ng.png', 'USD': 'https://flagcdn.com/w40/us.png', 'GBP': 'https://flagcdn.com/w40/gb.png', 'GHS': 'https://flagcdn.com/w40/gh.png' };
+    const symbols = { 'NGN': '₦', 'USD': '$', 'GBP': '£', 'GHS': '₵' };
     const formatters = {
         'NGN': new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }),
         'USD': new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }),
@@ -766,96 +741,56 @@
         'GHS': new Intl.NumberFormat('en-GH', { style: 'currency', currency: 'GHS' })
     };
 
-    let activeFilter = null;
-
-    // --- NAVIGATION ROUTER ---
+    // --- NAVIGATION ---
     function navigateTo(viewId) {
-        // Close menu if open
-        const drawer = document.getElementById('drawer');
-        const overlay = document.querySelector('.overlay');
-        if (drawer.classList.contains('open')) {
-            drawer.classList.remove('open');
-            overlay.classList.remove('active');
-        }
-
-        // Hide all views
+        document.getElementById('drawer').classList.remove('open');
+        document.querySelector('.overlay').classList.remove('active');
         document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-        
-        // Show target view
         document.getElementById(viewId).classList.remove('hidden');
         window.scrollTo(0,0);
         
-        // Reset filter if going home without filter
-        if(viewId === 'main-view' && !activeFilter) {
-            renderGrid();
-        }
-        
-        // --- FORCE VIDEO PLAY ON HOME NAVIGATION ---
-        if (viewId === 'main-view') {
-            const video = document.getElementById('heroVideo');
-            if (video) {
-                video.muted = true; // Ensure it's muted
-                video.play().catch(function(error) {
-                    console.log("Video play failed:", error);
-                });
-            }
+        if(viewId === 'main-view') {
+            if(!activeFilter) renderGrid();
+            playHeroVideo();
         }
     }
 
-    // --- INIT ---
+    function playHeroVideo() {
+        const video = document.getElementById('heroVideo');
+        if (video) { video.muted = true; video.play().catch(e => console.log(e)); }
+    }
+
     function init() {
-        // Populate menus - CHANGED to generate DIVs instead of A tags
         document.getElementById('men-submenu').innerHTML = menCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Men')">${c}</div>`).join('');
         document.getElementById('women-submenu').innerHTML = womenCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Women')">${c}</div>`).join('');
         document.getElementById('kids-submenu').innerHTML = kidsCategories.map(c => `<div class="submenu-item" onclick="filterCategory('${c}', 'Kids')">${c}</div>`).join('');
-        
         renderGrid();
-        
-        // --- FORCE VIDEO PLAY ON LOAD ---
-        const video = document.getElementById('heroVideo');
-        if (video) {
-            video.muted = true;
-            video.play().catch(function(error) {
-                console.log("Auto-play failed:", error);
-            });
-        }
+        playHeroVideo();
     }
 
-    // --- GRID LOGIC ---
     function renderGrid(append = false) {
         const grid = document.getElementById('grid');
         if(!append) grid.innerHTML = '';
         
         let displayProducts = products;
-
-        // Apply Filter if active
         if (activeFilter) {
-            if (activeFilter === 'Men') {
-                displayProducts = products.filter(p => p.category === 'Men');
-            } else if (activeFilter === 'Women') {
-                displayProducts = products.filter(p => p.category === 'Women');
-            } else if (activeFilter === 'Kids') {
-                displayProducts = []; 
-            }
+            if (activeFilter === 'Men') displayProducts = products.filter(p => p.category === 'Men');
+            else if (activeFilter === 'Women') displayProducts = products.filter(p => p.category === 'Women');
+            else if (activeFilter === 'Kids') displayProducts = []; 
         }
         
         displayProducts.forEach(p => {
             const card = document.createElement('div');
             card.className = 'product-card';
             card.onclick = () => openProduct(p);
-            
             let displayPrice = (p.price * rates[currentCurrency]);
             let formatted = formatters[currentCurrency].format(displayPrice);
-
-            card.innerHTML = `
-                <div class="p-img-container"><img src="${p.img}" class="p-img" loading="lazy"></div>
-                <div class="p-info"><div>${p.title}</div><div class="price">${formatted}</div></div>
-            `;
+            card.innerHTML = `<div class="p-img-container"><img src="${p.img}" class="p-img" loading="lazy"></div>
+                              <div class="p-info"><div>${p.title}</div><div class="price">${formatted}</div></div>`;
             grid.appendChild(card);
         });
     }
 
-    // --- INTERACTIONS ---
     function toggleMenu() {
         document.getElementById('drawer').classList.toggle('open');
         document.querySelector('.overlay').classList.toggle('active');
@@ -866,11 +801,7 @@
         const isActive = menu.classList.contains('active');
         document.querySelectorAll('.submenu').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.menu-item span').forEach(el => el.innerText = '+');
-        
-        if (!isActive) {
-            menu.classList.add('active');
-            btn.querySelector('span').innerText = '-';
-        }
+        if (!isActive) { menu.classList.add('active'); btn.querySelector('span').innerText = '-'; }
     }
 
     function toggleCurrency() {
@@ -885,73 +816,72 @@
         document.querySelector('#header-flag').src = flags[currentCurrency];
 
         renderGrid(false);
+        
+        // NEW: Update Bag View if visible
+        if (!document.getElementById('bag-view').classList.contains('hidden')) {
+            openBag();
+        }
+
+        // NEW: Update Product Detail View if visible
+        if (!document.getElementById('product-view').classList.contains('hidden') && currentProduct) {
+            document.getElementById('p-price').innerText = formatters[currentCurrency].format(currentProduct.price * rates[currentCurrency]);
+        }
     }
 
     function filterCategory(cat, gender = null) {
         toggleMenu();
         navigateTo('main-view');
-        
-        if (cat === 'New Arrivals') {
-            activeFilter = null; // Show all
-        } else if (gender) {
-            activeFilter = gender; // Show Men or Women specifically
-        } else {
-            activeFilter = null;
-        }
-
-        const grid = document.getElementById('grid');
-        grid.style.opacity = '0.5';
-        setTimeout(() => { grid.style.opacity = '1'; renderGrid(false); }, 300);
+        activeFilter = (cat === 'New Arrivals') ? null : (gender || null);
+        renderGrid(false);
     }
 
-    // --- PAGE SPECIFIC LOGIC ---
+    // --- PRODUCT LOGIC ---
     function openProduct(p) {
+        currentProduct = p; // Store reference
         document.getElementById('p-title').innerText = p.title;
         document.getElementById('p-price').innerText = formatters[currentCurrency].format(p.price * rates[currentCurrency]);
         
-        // Gallery Simulation
+        // Gallery
         const gal = document.querySelector('.detail-gallery');
-        gal.innerHTML = `
-            <img src="${p.img}" class="gallery-img">
-            <img src="${p.img}" class="gallery-img" style="filter: contrast(120%) grayscale(100%);">
-            <img src="${p.img}" class="gallery-img" style="transform: scale(1.3);">
-        `;
+        gal.innerHTML = `<img src="${p.img}" class="gallery-img"><img src="${p.img}" class="gallery-img" style="filter: contrast(120%) grayscale(100%);"><img src="${p.img}" class="gallery-img" style="transform: scale(1.3);">`;
         
-        // Clean up any old inputs if necessary (optional)
+        // Reset Inputs
         document.querySelectorAll('.matrix-input').forEach(input => input.value = '');
+        document.getElementById('standard-size').value = "";
         
         navigateTo('product-view');
     }
 
-    // NEW FUNCTION: Set Unit
-    function setUnit(unit) {
-        const btnIn = document.getElementById('btn-in');
-        const btnCm = document.getElementById('btn-cm');
-        
-        if (unit === 'in') {
-            btnIn.classList.add('active');
-            btnCm.classList.remove('active');
-        } else {
-            btnCm.classList.add('active');
-            btnIn.classList.remove('active');
-        }
-    }
-
-    function openPolicy(type) {
-        const content = policies[type] || '<p>Content loading...</p>';
-        document.getElementById('policy-content').innerHTML = `<h1>${type}</h1>${content}`;
-        navigateTo('policy-view');
-    }
-
     function addToCart() {
+        if(!currentProduct) return;
+
+        // Capture Inputs
+        const size = document.getElementById('standard-size').value;
+        const measurements = {
+            neck: document.getElementById('m-neck').value,
+            chest: document.getElementById('m-chest').value,
+            sleeve: document.getElementById('m-sleeve').value,
+            waist: document.getElementById('m-waist').value,
+            top: document.getElementById('m-top').value,
+            pant: document.getElementById('m-pant').value
+        };
+
+        const isBespoke = Object.values(measurements).some(v => v !== "");
+        const details = isBespoke ? "Bespoke" : (size || "One Size");
+
+        // Add to Cart Array
+        cart.push({
+            ...currentProduct,
+            id: Date.now(), // Unique ID for removal
+            details: details,
+            measurements: measurements
+        });
+
+        // Update UI
+        updateCartCount();
         const btn = document.querySelector('.add-btn');
-        const count = document.getElementById('cartCount');
-        const val = parseInt(count.innerText) + 1;
-        
         btn.innerText = "ADDED TO BAG";
         btn.style.background = "#444";
-        count.innerText = val;
-        count.style.display = 'flex';
         
         setTimeout(() => {
             btn.innerText = "ADD TO BAG";
@@ -960,18 +890,89 @@
         }, 800);
     }
 
+    function updateCartCount() {
+        const count = document.getElementById('cartCount');
+        count.innerText = cart.length;
+        count.style.display = cart.length > 0 ? 'flex' : 'none';
+    }
+
+    // --- BAG & CHECKOUT LOGIC ---
+    function openBag() {
+        const container = document.getElementById('bag-items-container');
+        const summary = document.getElementById('bag-summary');
+        
+        if(cart.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding: 40px; color: #999;">Your bag is empty.</div>';
+            summary.style.display = 'none';
+        } else {
+            summary.style.display = 'block';
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const price = item.price * rates[currentCurrency];
+                total += price;
+                return `
+                <div class="bag-item">
+                    <img src="${item.img}" class="bag-item-img">
+                    <div class="bag-item-details">
+                        <div class="bag-item-title">${item.title}</div>
+                        <div class="bag-item-meta">Size: ${item.details}</div>
+                        <div class="bag-item-price">${formatters[currentCurrency].format(price)}</div>
+                        <div class="remove-btn" onclick="removeFromBag(${item.id})">Remove</div>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            document.getElementById('bag-subtotal').innerText = formatters[currentCurrency].format(total);
+            document.getElementById('bag-total').innerText = formatters[currentCurrency].format(total);
+        }
+        
+        navigateTo('bag-view');
+    }
+
+    function removeFromBag(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCartCount();
+        openBag(); // Re-render
+    }
+
+    // --- STRIPE CHECKOUT PLACEHOLDER ---
+    function startCheckout() {
+        const btn = document.querySelector('.checkout-btn');
+        btn.innerText = "Processing...";
+        btn.style.opacity = "0.7";
+
+        /* TODO: STRIPE INTEGRATION
+           1. Initialize Stripe: const stripe = Stripe('YOUR_PUBLIC_KEY');
+           2. Create a Checkout Session on your backend (or use client-only checkout if allowed for your region).
+           3. Redirect:
+              stripe.redirectToCheckout({
+                  lineItems: cart.map(item => ({ price: 'price_id', quantity: 1 })),
+                  mode: 'payment',
+                  successUrl: 'https://your-site.com/success',
+                  cancelUrl: 'https://your-site.com/cancel',
+              });
+        */
+
+        // Simulation for now
+        setTimeout(() => {
+            alert("Redirecting to Stripe Secure Checkout...\n(This is a placeholder)");
+            btn.innerText = "Proceed to Checkout";
+            btn.style.opacity = "1";
+        }, 1500);
+    }
+
+    function setUnit(unit) {
+        document.getElementById(unit === 'in' ? 'btn-in' : 'btn-cm').classList.add('active');
+        document.getElementById(unit === 'in' ? 'btn-cm' : 'btn-in').classList.remove('active');
+    }
+
+    function openPolicy(type) {
+        document.getElementById('policy-content').innerHTML = `<h1>${type}</h1>${policies[type]}`;
+        navigateTo('policy-view');
+    }
+
     // Start
     init();
-
-    // Infinite Scroll
-    window.addEventListener('scroll', () => {
-        if(!document.getElementById('main-view').classList.contains('hidden')) {
-            if (document.documentElement.scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 50) {
-                // In a real app we would load more, here we just loop the existing filter set
-                // renderGrid(true); 
-            }
-        }
-    });
 
 </script>
 </body>
